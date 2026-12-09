@@ -81,7 +81,7 @@ export function exportReact(def: ComponentDefinition, values: PropValues): Expor
   const install: CodeFile = {
     filename: "install.sh",
     language: "bash",
-    code: deps.length ? `npm install ${deps.map((d) => `${d.name}@${d.version}`).join(" ")}\n` : `# No extra dependencies — only React ${def.dependencies.find((d) => d.name === "react")?.version ?? "^19"}\n`,
+    code: deps.length ? `npm install ${deps.map((d) => `${d.name}@${d.version}`).join(" ")}\n` : `# No extra dependencies, only React ${def.dependencies.find((d) => d.name === "react")?.version ?? "^19"}\n`,
   };
   if (r.kind === "registered") {
     const source = SHOWCASE_SOURCES[r.componentKey];
@@ -177,7 +177,7 @@ export function exportTailwind(def: ComponentDefinition, values: PropValues): Ex
       { filename: `${name}.tailwind.tsx`, language: "tsx", code: jsx },
       { filename: `${name}.tailwind.html`, language: "html", code: html },
     ],
-    notes: ["Uses Tailwind arbitrary values — works with Tailwind CSS v3.3+ and v4 without config."],
+    notes: ["Uses Tailwind arbitrary values, which work with Tailwind CSS v3.3+ and v4 without config."],
   };
 }
 
@@ -205,8 +205,8 @@ ${def.description}
 - Exported from Figma Assets (figmassets.com) on ${new Date().toISOString()}
 
 ## Contents
-- \`component.json\` — Universal Component Schema v${SCHEMA_VERSION} with your current configuration. Re-import it on figmassets.com/import to restore this exact setup.
-${formats.includes("react") ? "- `react/` — React implementation + usage example\n" : ""}${formats.includes("html") ? "- `html/` — Self-contained HTML/CSS(/JS)\n" : ""}${formats.includes("tailwind") ? "- `tailwind/` — Tailwind markup (JSX + HTML)\n" : ""}${def.originalSource?.length ? "- `source/` — Original imported source, preserved unmodified\n" : ""}
+- \`component.json\`: Universal Component Schema v${SCHEMA_VERSION} with your current configuration. Keep it to restore this exact setup later.
+${formats.includes("react") ? "- `react/`: React implementation and usage example\n" : ""}${formats.includes("html") ? "- `html/`: self-contained HTML, CSS and JS\n" : ""}${formats.includes("tailwind") ? "- `tailwind/`: Tailwind markup in JSX and HTML\n" : ""}${def.originalSource?.length ? "- `source/`: original imported source, unmodified\n" : ""}
 ## Dependencies
 ${def.dependencies.map((d) => `- ${d.name}@${d.version}`).join("\n") || "- none"}
 `,

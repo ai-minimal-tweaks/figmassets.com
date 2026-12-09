@@ -1,6 +1,5 @@
 "use client";
 import { useParams } from "next/navigation";
-import { CollectionDetail } from "../library/Collections";
 import { ComponentDocsLoader } from "../library/ComponentDocs";
 import { PlaygroundLoader } from "../playground/PlaygroundLoader";
 
@@ -15,8 +14,4 @@ export function PlaygroundRoute() {
 
 export function ComponentDocsRoute() {
   return <ComponentDocsLoader slug={useParam("slug")} />;
-}
-
-export function CollectionRoute() {
-  return <CollectionDetail id={useParam("id")} />;
 }

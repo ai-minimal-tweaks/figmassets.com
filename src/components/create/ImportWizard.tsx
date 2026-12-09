@@ -3,23 +3,24 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, CheckCircle2, FileUp, PenTool, FileCode2, FileJson, Puzzle, ShieldCheck, Sparkles, Terminal, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, Download, FileUp, XCircle } from "lucide-react";
 import { CATEGORIES, ComponentDefinition, getDefaults, type CategoryId, type PropControl, type SourcePlatform } from "@/lib/schema";
 import { buildDefinition, detectKind, parseHtml, parseJson, parseReact, type ImportSource, type ParsedImport } from "@/lib/import";
 import { SAMPLES } from "@/lib/import/samples";
 import { actions, toast } from "@/lib/store";
+import { downloadText } from "@/lib/export";
 import { PropEditor } from "./PropEditor";
 import { ComponentRenderer } from "../library/ComponentRenderer";
-import { CodeEditor } from "../ui/Code";
+import { CodeBlock, CodeEditor } from "../ui/Code";
 import { Button, cn, Field, Input, Segmented, Select, Textarea } from "../ui";
 
-const SOURCES: { id: ImportSource; label: string; description: string; icon: typeof Terminal; color: string; accepts: string }[] = [
-  { id: "claude-code", label: "Claude Code", description: "JSON definitions, React files or HTML/CSS/JS bundles generated with Claude Code.", icon: Terminal, color: "#ff7262", accepts: ".json,.tsx,.jsx,.ts,.js,.html,.css" },
-  { id: "figma-make", label: "Figma Make", description: "Exported React + Tailwind code or HTML/CSS. Asset references are detected and mapped.", icon: PenTool, color: "#0acf83", accepts: ".tsx,.jsx,.html,.css,.json" },
-  { id: "react", label: "React", description: "A React component file. Props become playground controls automatically.", icon: FileCode2, color: "#1abcfe", accepts: ".tsx,.jsx,.ts,.js" },
-  { id: "html", label: "HTML / CSS", description: "Markup, styles and scripts. CSS custom properties become controls.", icon: FileCode2, color: "#ffc83d", accepts: ".html,.htm,.css,.js" },
-  { id: "json", label: "JSON", description: "Universal Component Schema documents or loosely-shaped JSON configs.", icon: FileJson, color: "#a259ff", accepts: ".json" },
-  { id: "custom", label: "Custom", description: "Paste anything — we'll auto-detect the format. Or build from scratch in Create.", icon: Puzzle, color: "#f24e1e", accepts: ".json,.tsx,.jsx,.ts,.js,.html,.css" },
+const SOURCES: { id: ImportSource; label: string; description: string; accepts: string }[] = [
+  { id: "claude-code", label: "Claude Code", description: "A JSON definition, a React file or an HTML, CSS and JS bundle generated with Claude Code.", accepts: ".json .tsx .jsx .ts .js .html .css" },
+  { id: "figma-make", label: "Figma Make", description: "Exported React and Tailwind code, or HTML and CSS. Figma asset references are detected so you can replace them.", accepts: ".tsx .jsx .html .css .json" },
+  { id: "react", label: "React", description: "A single React component file. Its props become playground controls.", accepts: ".tsx .jsx .ts .js" },
+  { id: "html", label: "HTML and CSS", description: "Markup, styles and an optional script. CSS custom properties become controls.", accepts: ".html .htm .css .js" },
+  { id: "json", label: "JSON", description: "A Universal Component Schema document, or a looser JSON config that we convert.", accepts: ".json" },
+  { id: "custom", label: "Anything else", description: "Paste code in any of the formats above and the format is detected for you.", accepts: ".json .tsx .jsx .ts .js .html .css" },
 ];
 
 const STEPS = ["Source", "Provide code", "Validate", "Map props", "Preview", "Review", "Save"];
@@ -155,6 +156,15 @@ export function ImportWizard() {
     router.push(`/components/${r.data.id}`);
   };
 
+  const publishId = draft ? draft.id.replace(/^user-/, "") : "component";
+  const downloadForPublishing = () => {
+    if (!draft) return;
+    const r = ComponentDefinition.safeParse({ ...draft, id: publishId, popularity: 0 });
+    if (!r.success) return toast("Could not export", { tone: "error", description: r.error.issues[0]?.message });
+    downloadText(JSON.stringify(r.data, null, 2) + "\n", `${publishId}.json`, "application/json");
+    toast("Definition downloaded", { tone: "success", description: `${publishId}.json` });
+  };
+
   const canNext =
     (step === 1 && code.trim().length > 0) ||
     (step === 2 && !blocked) ||
@@ -163,48 +173,60 @@ export function ImportWizard() {
     (step === 5 && (!isCode || reviewed));
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] px-4 py-10 md:px-6">
-      <div className="mb-8">
-        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Import a component</h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted">Bring components from Claude Code, Figma Make, React, HTML/CSS or JSON. We parse statically, map props to controls and run any code only inside an isolated sandbox.</p>
+    <div className="mx-auto w-full max-w-[1280px] px-4 py-10 md:px-6">
+      <div className="mb-10 border-b border-line pb-8">
+        <p className="text-sm text-subtle">Admin</p>
+        <h1 className="mt-1 text-3xl font-semibold tracking-tight md:text-4xl">Import a component</h1>
+        <p className="mt-3 max-w-2xl text-[15px] leading-7 text-muted">
+          Add components, code or presets to the public library. Code is parsed without being executed, props are mapped to controls, and anything executable only ever runs inside an isolated sandbox.
+        </p>
       </div>
 
-      <ol className="mb-8 flex gap-1 overflow-x-auto pb-1" aria-label="Import steps">
-        {STEPS.map((s, i) => (
-          <li key={s} className="flex shrink-0 items-center gap-1">
-            <button
-              disabled={i > step}
-              onClick={() => i < step && setStep(i)}
-              aria-current={i === step ? "step" : undefined}
-              className={cn(
-                "flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs transition",
-                i === step ? "border-accent/50 bg-accent/10 text-fg" : i < step ? "border-line text-muted hover:text-fg" : "border-transparent text-subtle",
-              )}
-            >
-              <span className={cn("grid h-4 w-4 place-items-center rounded-full text-[10px] font-semibold", i < step ? "bg-success text-black" : i === step ? "bg-accent text-white" : "bg-white/10")}>{i < step ? <Check size={10} /> : i + 1}</span>
-              {s}
-            </button>
-            {i < STEPS.length - 1 && <span className="h-px w-3 bg-line" />}
-          </li>
-        ))}
-      </ol>
+      <div className="grid gap-10 lg:grid-cols-[200px_minmax(0,1fr)]">
+      <nav aria-label="Import steps" className="lg:sticky lg:top-24 lg:self-start">
+        <p className="text-sm text-muted lg:hidden">
+          Step {step + 1} of {STEPS.length}: <span className="text-fg">{STEPS[step]}</span>
+        </p>
+        <ol className="hidden space-y-1 lg:block">
+          {STEPS.map((s, i) => (
+            <li key={s}>
+              <button
+                disabled={i > step}
+                onClick={() => i < step && setStep(i)}
+                aria-current={i === step ? "step" : undefined}
+                className={cn(
+                  "flex w-full items-baseline gap-3 border-l-2 py-1.5 pl-3 text-left text-sm transition-colors",
+                  i === step ? "border-fg text-fg" : i < step ? "border-line text-muted hover:text-fg" : "border-transparent text-subtle",
+                )}
+              >
+                <span className="w-4 font-mono text-xs">{i + 1}</span>
+                {s}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div className="min-w-0">
 
       <AnimatePresence mode="wait">
         <motion.div key={step} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
           {step === 0 && (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {SOURCES.map((s) => (
-                <button key={s.id} onClick={() => pickSource(s.id)} className="group rounded-2xl border border-line bg-panel p-5 text-left transition hover:-translate-y-0.5 hover:border-line-strong">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl" style={{ background: `${s.color}1a`, color: s.color }}>
-                    <s.icon size={18} />
-                  </span>
-                  <h3 className="mt-4 font-semibold">{s.label}</h3>
-                  <p className="mt-1 text-[13px] leading-5 text-muted">{s.description}</p>
-                  <span className="mt-4 inline-flex items-center gap-1 text-xs text-subtle group-hover:text-fg">
-                    Choose <ArrowRight size={12} />
-                  </span>
-                </button>
-              ))}
+            <div>
+              <h2 className="mb-4 text-lg font-semibold">Where does the component come from?</h2>
+              <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line-strong bg-panel">
+                {SOURCES.map((s) => (
+                  <li key={s.id}>
+                    <button onClick={() => pickSource(s.id)} className="group flex w-full items-center gap-6 px-5 py-4 text-left transition-colors hover:bg-white/[.04]">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium text-fg">{s.label}</p>
+                        <p className="mt-1 text-sm leading-6 text-muted">{s.description}</p>
+                        <p className="mt-1 font-mono text-xs text-subtle">{s.accepts}</p>
+                      </div>
+                      <ArrowRight size={16} className="shrink-0 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-fg" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
 
@@ -227,7 +249,7 @@ export function ImportWizard() {
                     <FileUp size={14} /> Upload files
                   </Button>
                   <Button size="sm" variant="ghost" onClick={loadSample}>
-                    <Sparkles size={14} /> Load example
+                    Load example
                   </Button>
                 </div>
               </div>
@@ -242,7 +264,7 @@ export function ImportWizard() {
                 <div className="space-y-2">
                   <Segmented size="sm" value={htmlTab} onChange={setHtmlTab} options={[{ value: "html", label: "HTML" }, { value: "css", label: "CSS" }, { value: "js", label: "JavaScript" }]} />
                   {htmlTab === "html" && <CodeEditor lang="html" value={code} onChange={setCode} height={380} placeholder="<div class='my-component'>…</div>  (inline <style> and <script> are extracted automatically)" />}
-                  {htmlTab === "css" && <CodeEditor lang="css" value={css} onChange={setCss} height={380} placeholder=":root { --primary-color: #a259ff; } — custom properties become controls" />}
+                  {htmlTab === "css" && <CodeEditor lang="css" value={css} onChange={setCss} height={380} placeholder=":root { --primary-color: #a259ff; } custom properties become controls" />}
                   {htmlTab === "js" && <CodeEditor lang="js" value={js} onChange={setJs} height={380} placeholder="// Optional. Read props via window.__FA_PROPS__ or listen to the 'fa:props' event." />}
                 </div>
               ) : (
@@ -250,7 +272,7 @@ export function ImportWizard() {
               )}
               {source === "figma-make" && <Hint>Figma Make exports React + Tailwind. Paste a component file (e.g. <code>App.tsx</code>); <code>figma:asset/…</code> imports are detected and flagged for replacement.</Hint>}
               {source === "claude-code" && <Hint>Ask Claude Code to “export this component as a Figma Assets JSON definition” for the best result, or paste the React/HTML it generated.</Hint>}
-              {source === "custom" && <Hint>Want to define a component by hand with visual controls instead? <Link href="/create" className="text-accent hover:underline">Open the Create workspace →</Link></Hint>}
+              {source === "custom" && <Hint>Prefer to define a component by hand? Use the <Link href="/admin/create" className="text-fg underline underline-offset-2">create workspace</Link>.</Hint>}
             </div>
           )}
 
@@ -268,13 +290,13 @@ export function ImportWizard() {
                   </div>
                 )}
               </div>
-              <div className="space-y-3 rounded-2xl border border-line bg-panel p-4 text-sm">
+              <div className="space-y-3 rounded-xl border border-line-strong bg-panel p-4 text-sm">
                 <Row k="Detected format" v={parsed.kind.toUpperCase()} />
                 {parsed.componentName && <Row k="Component" v={parsed.componentName} />}
                 <Row k="Props found" v={String(Object.keys(parsed.props).length)} />
                 <Row k="Dependencies" v={parsed.dependencies.map((d) => d.name).join(", ") || "none"} />
                 <Row k="Tailwind" v={parsed.tailwind ? "yes" : "no"} />
-                <Row k="Render mode" v={parsed.kind === "json" ? (parsed.definition?.render.kind ?? "—") : "sandbox"} />
+                <Row k="Render mode" v={parsed.kind === "json" ? (parsed.definition?.render.kind ?? "none") : "sandbox"} />
               </div>
             </div>
           )}
@@ -328,7 +350,7 @@ export function ImportWizard() {
             <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
               <div className="space-y-4">
                 <h2 className="flex items-center gap-2 text-lg font-semibold">
-                  <ShieldCheck size={18} className="text-success" /> Security & compatibility review
+                  Security and compatibility review
                 </h2>
                 <ChecksList checks={parsed.checks} />
                 {parsed.assets.length > 0 && (
@@ -347,11 +369,11 @@ export function ImportWizard() {
                 )}
                 {sandboxError && <p className="rounded-xl border border-danger/30 bg-danger/10 p-3 font-mono text-xs text-danger">Runtime error in sandbox: {sandboxError}</p>}
               </div>
-              <div className="space-y-4 rounded-2xl border border-line bg-panel p-5">
+              <div className="space-y-4 rounded-xl border border-line-strong bg-panel p-5">
                 <p className="text-sm text-muted">
                   {isCode
                     ? "This component contains executable code. It will only ever run inside a sandboxed iframe with an opaque origin, a strict Content-Security-Policy and no network access."
-                    : "This is a declarative component rendered from trusted primitives — no code is executed."}
+                    : "This is a declarative component rendered from trusted primitives, so no code is executed."}
                 </p>
                 {isCode && (
                   <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line p-3 text-sm">
@@ -364,20 +386,32 @@ export function ImportWizard() {
           )}
 
           {step === 6 && draft && (
-            <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+            <div className="grid gap-6 xl:grid-cols-[1fr_400px]">
               <LivePreview draft={draft} values={draftValues} onError={setSandboxError} error={sandboxError} tall />
-              <div className="space-y-4 rounded-2xl border border-line bg-panel p-5">
-                <h2 className="text-lg font-semibold">Ready to save</h2>
-                <Row k="Name" v={draft.name} />
-                <Row k="Category" v={CATEGORIES.find((c) => c.id === draft.category)?.label ?? draft.category} />
-                <Row k="Source" v={platform} />
-                <Row k="Render" v={draft.render.kind} />
-                <Row k="Controls" v={String(Object.keys(draft.props).length)} />
-                <Row k="Original files" v={String(draft.originalSource?.length ?? 0)} />
-                <Button variant="primary" size="lg" className="w-full" onClick={save}>
-                  <Check size={16} /> Save to library
-                </Button>
-                <p className="text-xs text-subtle">Saved locally in this browser. Original source is preserved alongside the converted definition.</p>
+              <div className="space-y-5 rounded-xl border border-line-strong bg-panel p-5">
+                <h2 className="text-lg font-semibold">Publish {draft.name}</h2>
+                <div className="space-y-2">
+                  <Row k="Category" v={CATEGORIES.find((c) => c.id === draft.category)?.label ?? draft.category} />
+                  <Row k="Source" v={platform} />
+                  <Row k="Render" v={draft.render.kind} />
+                  <Row k="Controls" v={String(Object.keys(draft.props).length)} />
+                  <Row k="Original files kept" v={String(draft.originalSource?.length ?? 0)} />
+                </div>
+                <div className="space-y-3 border-t border-line pt-5">
+                  <p className="text-sm leading-6 text-muted">
+                    To publish for everyone, download the definition, add it to <code className="font-mono text-fg">src/content/components/</code> and deploy.
+                  </p>
+                  <Button variant="primary" className="w-full" onClick={downloadForPublishing}>
+                    <Download size={15} /> Download JSON for publishing
+                  </Button>
+                  <CodeBlock lang="bash" filename="Terminal" code={`mv ~/Downloads/${publishId}.json src/content/components/\ngit add src/content/components/${publishId}.json\ngit commit -m "Publish ${draft.name.replace(/"/g, "")}"\ngit push`} />
+                </div>
+                <div className="space-y-2 border-t border-line pt-5">
+                  <p className="text-sm leading-6 text-muted">Or try it in the playground first. This saves it in this browser only.</p>
+                  <Button className="w-full" onClick={save}>
+                    Preview in my browser
+                  </Button>
+                </div>
               </div>
             </div>
           )}
@@ -401,6 +435,8 @@ export function ImportWizard() {
           </Button>
         </div>
       )}
+      </div>
+      </div>
     </div>
   );
 }

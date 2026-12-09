@@ -193,12 +193,12 @@ export function parseJson(text: string, platform: SourcePlatform): ParsedImport 
     result.checks.push({ level: "ok", title: `Valid Universal Component Schema v${SCHEMA_VERSION}` });
     if (strict.data.render.kind === "registered")
       result.checks.push({ level: "ok", title: "Uses a trusted registered implementation", detail: strict.data.render.componentKey });
-    if (strict.data.render.kind === "sandbox") result.checks.push({ level: "warn", title: "Contains executable code — will run in the isolated sandbox only" });
+    if (strict.data.render.kind === "sandbox") result.checks.push({ level: "warn", title: "Contains executable code that will run in the isolated sandbox only" });
     return result;
   }
 
   // 2) Conversion path: normalise a loosely-shaped definition.
-  result.warnings.push("Not a strict UCS document — converted with best-effort mapping.");
+  result.warnings.push("Not a strict UCS document, so it was converted with best-effort mapping.");
   const props: Record<string, PropControl> = {};
   const rawProps = (obj.props ?? obj.properties ?? obj.controls ?? {}) as Record<string, unknown>;
   for (const [k, v] of Object.entries(rawProps)) {
@@ -346,7 +346,7 @@ export function parseReact(code: string, platform: SourcePlatform): ParsedImport
     code.match(/const\s+([A-Z]\w*)\s*=\s*\(/)?.[1];
   result.componentName = name;
   if (!name) result.checks.push({ level: "warn", title: "No component name detected", detail: "Export the component as default for best results." });
-  if (!/export\s+default/.test(code)) result.warnings.push("No default export found — the sandbox will use the first exported component.");
+  if (!/export\s+default/.test(code)) result.warnings.push("No default export found. The sandbox will use the first exported component.");
 
   // Prop types
   const types: Record<string, string> = {};
@@ -387,7 +387,7 @@ export function parseReact(code: string, platform: SourcePlatform): ParsedImport
   for (const m of code.matchAll(/import\s+(?:[\s\S]*?\s+from\s+)?['"]([^'"]+)['"]/g)) {
     const spec = m[1];
     if (spec.startsWith(".") || spec.startsWith("/") || spec.startsWith("@/")) {
-      result.warnings.push(`Local import "${spec}" is stripped in the sandbox — inline it for a complete preview.`);
+      result.warnings.push(`Local import "${spec}" is stripped in the sandbox. Inline it for a complete preview.`);
       continue;
     }
     if (spec.startsWith("figma:asset/")) {
@@ -401,7 +401,7 @@ export function parseReact(code: string, platform: SourcePlatform): ParsedImport
       result.checks.push({ level: "warn", title: `Package "${spec}" is not available in the sandbox`, detail: "The preview may fail; exports keep the original import." });
   }
   result.tailwind = /className\s*=\s*["'`{][^"'`]*\b(flex|grid|p[xy]?-\d|m[xy]?-\d|text-(xs|sm|lg|xl|\w+-\d{3})|bg-|rounded|gap-\d|w-\d|h-\d)/.test(code);
-  if (result.tailwind) result.checks.push({ level: "ok", title: "Tailwind classes detected — Tailwind runtime enabled in sandbox" });
+  if (result.tailwind) result.checks.push({ level: "ok", title: "Tailwind classes detected, so the Tailwind runtime is enabled in sandbox" });
   if (platform === "figma-make" && result.assets.length)
     result.warnings.push(`${result.assets.length} Figma asset reference(s) can't be resolved outside Figma; replace with https image URLs.`);
   scanSecurity(code, result);
@@ -428,7 +428,7 @@ export function parseHtml(input: { html: string; css?: string; js?: string }, pl
   result.js = js.trim();
   result.tailwind = external.some((s) => s.includes("tailwindcss")) || /class=["'][^"']*\b(flex|grid|p-\d|text-\w+-\d{3}|bg-\w+-\d{3}|rounded)/.test(html);
   for (const s of external.filter((s) => !s.includes("tailwindcss")))
-    result.checks.push({ level: "warn", title: "External script removed", detail: `${s} — external scripts are not allowed in the sandbox.` });
+    result.checks.push({ level: "warn", title: "External script removed", detail: `${s}: external scripts are not allowed in the sandbox.` });
 
   // CSS custom properties become props: `--primary-color: #fff` → primaryColor
   for (const m of css.matchAll(/--([a-z0-9-]+)\s*:\s*([^;}{]+)/gi)) {

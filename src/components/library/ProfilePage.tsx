@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Bookmark, Download, FolderOpen, Layers, RotateCcw, Upload } from "lucide-react";
+import { Bookmark, Download, Layers, RotateCcw, Upload } from "lucide-react";
 import { useRef } from "react";
 import { actions, toast, useHydrated, useStore } from "@/lib/store";
 import { useComponents } from "@/lib/registry";
@@ -13,7 +13,6 @@ import { Button, EmptyState, Field, Input } from "../ui";
 export function ProfilePage() {
   const profile = useStore((s) => s.profile);
   const saved = useStore((s) => s.saved);
-  const collections = useStore((s) => s.collections);
   const userComponents = useStore((s) => s.userComponents);
   const hydrated = useHydrated();
   const all = useComponents();
@@ -27,10 +26,9 @@ export function ProfilePage() {
           <h1 className="text-3xl font-semibold tracking-tight">{profile.name}</h1>
           <p className="text-sm text-muted">@{profile.handle} · local workspace</p>
         </div>
-        <div className="ml-auto grid grid-cols-3 gap-3">
+        <div className="ml-auto grid grid-cols-2 gap-3">
           {[
             { icon: Bookmark, label: "Saved", value: saved.length, href: "/saved" },
-            { icon: FolderOpen, label: "Collections", value: collections.length, href: "/collections" },
             { icon: Layers, label: "Created", value: userComponents.length, href: "#mine" },
           ].map((s) => (
             <Link key={s.label} href={s.href} className="rounded-xl border border-line bg-panel px-4 py-3 hover:border-line-strong">
@@ -51,7 +49,7 @@ export function ProfilePage() {
             ))}
           </div>
         ) : (
-          <EmptyState icon={<Layers size={20} />} title="You haven't created any components" description="Build one visually in the Create workspace or bring one in with the Import wizard." action={<div className="flex gap-2"><Link href="/create"><Button variant="primary">Create</Button></Link><Link href="/import"><Button>Import</Button></Link></div>} />
+          <EmptyState icon={<Layers size={20} />} title="You haven't created any components" description="Creating your own components is coming soon. Until then, browse the library and save your favourites." action={<Link href="/components"><Button variant="primary">Browse components</Button></Link>} />
         )}
       </section>
 
@@ -72,7 +70,7 @@ export function ProfilePage() {
         <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-6">
           <Button
             onClick={() => {
-              downloadText(JSON.stringify({ kind: "figmassets-workspace", version: 1, userComponents, collections, saved }, null, 2), "figmassets-workspace.json", "application/json");
+              downloadText(JSON.stringify({ kind: "figmassets-workspace", version: 1, userComponents, saved }, null, 2), "figmassets-workspace.json", "application/json");
               toast("Workspace exported", { tone: "success" });
             }}
           >
@@ -111,7 +109,7 @@ export function ProfilePage() {
             variant="danger"
             className="ml-auto"
             onClick={() => {
-              if (!confirm("Reset all local data? Saved items, collections, configs and your components will be removed.")) return;
+              if (!confirm("Reset all local data? Saved items, configs and your components will be removed.")) return;
               actions.resetAll();
               toast("Local data reset");
             }}

@@ -157,7 +157,7 @@ export function CreateWorkspace() {
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 md:px-6">
         <div>
           <h1 className="text-lg font-semibold tracking-tight">Create workspace</h1>
-          <p className="text-xs text-subtle">Define metadata, controls and structure — the JSON stays in sync both ways.</p>
+          <p className="text-xs text-subtle">Define metadata, controls and structure. The JSON stays in sync both ways.</p>
         </div>
         <Segmented
           className="ml-auto"
@@ -316,7 +316,7 @@ export function CreateWorkspace() {
         <main className="flex min-h-[420px] flex-col bg-dots">
           <div className="flex items-center justify-between border-b border-line bg-bg/70 px-4 py-2 text-xs text-subtle">
             <span>Live preview · {mode === "declarative" ? "trusted primitives" : "sandboxed iframe"}</span>
-            {jsonErrors.length ? <span className="text-danger">JSON invalid — showing last valid version</span> : <span className="flex items-center gap-1 text-success"><Check size={12} /> Valid UCS v{SCHEMA_VERSION}</span>}
+            {jsonErrors.length ? <span className="text-danger">JSON invalid, showing the last valid version</span> : <span className="flex items-center gap-1 text-success"><Check size={12} /> Valid UCS v{SCHEMA_VERSION}</span>}
           </div>
           <div className="flex flex-1 items-center justify-center p-4 md:p-8">
             <div className="relative w-full max-w-full overflow-hidden rounded-xl border border-line shadow-2xl" style={{ background: def.preview.background, maxWidth: def.preview.width, height: Math.min(def.preview.height, 640) }}>
