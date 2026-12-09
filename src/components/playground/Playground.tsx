@@ -11,7 +11,6 @@ import { isBuiltin } from "@/lib/registry";
 import { ControlsPanel } from "./ControlsPanel";
 import { PreviewStage } from "./PreviewStage";
 import { ExportPanel } from "./ExportPanel";
-import { AddToCollectionButton } from "./AddToCollection";
 import { SaveButton, SourceBadge } from "../library/ComponentCard";
 import { Badge, Button, cn, Segmented } from "../ui";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -84,7 +83,6 @@ export function Playground({ def }: { def: ComponentDefinition }) {
               <BookOpen size={14} /> Docs
             </Button>
           </Link>
-          <AddToCollectionButton componentId={def.id} values={values} />
           <SaveButton id={def.id} className="!h-8 !w-8 border-line bg-panel-2" />
         </div>
       </div>

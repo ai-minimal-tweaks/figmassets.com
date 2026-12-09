@@ -12,9 +12,9 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://figmassets.com"),
-  title: { default: "Figma Assets — Animated components you can tweak & export", template: "%s · Figma Assets" },
+  title: { default: "Figma Assets: animated components you can tweak and export", template: "%s · Figma Assets" },
   description:
-    "Discover, preview, customise and export world-class animated UI components. React, HTML/CSS, Tailwind and JSON — from Claude Code, Figma Make or your own code.",
+    "Discover, preview, customise and export world-class animated UI components. React, HTML/CSS, Tailwind and JSON, from Claude Code, Figma Make or your own code.",
   icons: { icon: "/icon.svg" },
 };
 

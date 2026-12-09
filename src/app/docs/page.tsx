@@ -5,24 +5,70 @@ import { Footer } from "@/components/shell/Footer";
 import { BUILTIN_COMPONENTS } from "@/lib/registry/definitions";
 import { CATEGORIES, SCHEMA_VERSION } from "@/lib/schema";
 
-export const metadata: Metadata = { title: "Documentation", description: "How Figma Assets works: the Universal Component Schema, imports, exports and the sandbox." };
+export const metadata: Metadata = { title: "Documentation", description: "How to use Figma Assets components, the component schema, exports and the sandbox." };
 
 const TOC = [
   ["getting-started", "Getting started"],
+  ["react", "Use in React"],
+  ["html", "Use in plain HTML"],
+  ["tailwind", "Use with Tailwind"],
+  ["json", "Save and restore a configuration"],
+  ["export", "Export formats"],
   ["concepts", "Component types"],
   ["schema", "Component schema"],
   ["controls", "Control types"],
-  ["declarative", "Declarative primitives"],
-  ["export", "Export formats"],
-  ["import", "Importing"],
-  ["claude-code", "Claude Code"],
-  ["figma-make", "Figma Make"],
+  ["declarative", "Declarative components"],
+  ["claude-code", "Prompting Claude Code"],
+  ["publishing", "Publishing (admins)"],
   ["security", "Security model"],
-  ["persistence", "Collections & storage"],
   ["index", "Component index"],
 ];
 
-const EXAMPLE = `{
+const NEXT_SETUP = `npx create-next-app@latest my-site --ts --tailwind --app
+cd my-site`;
+
+const REACT_INSTALL = `npm install motion`;
+
+const REACT_FILE = `// components/BlurText.tsx
+// Paste the file from the "React" tab of the playground here.`;
+
+const REACT_USAGE = `import BlurText from "@/components/BlurText";
+
+export default function Page() {
+  return (
+    <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#08080c" }}>
+      <BlurText text="Design that moves people" fontSize={64} blur={14} />
+    </main>
+  );
+}`;
+
+const HTML_EMBED = `<!-- Paste the exported <style> and markup where you want the component -->
+<section class="fa-stage">
+  <!-- exported markup goes here -->
+</section>
+
+<!-- If the export includes a script, add it just before </body> -->
+<script src="script.js"></script>`;
+
+const TAILWIND_CONFIG = `/* app/globals.css (Tailwind v4) */
+@import "tailwindcss";`;
+
+const TAILWIND_USAGE = `import GlassCard from "@/components/GlassCard.tailwind";
+
+export default function Page() {
+  return <GlassCard />;
+}`;
+
+const JSON_RESTORE = `{
+  "schemaVersion": "${SCHEMA_VERSION}",
+  "id": "glass-card",
+  "props": {
+    "blur": { "type": "slider", "min": 0, "max": 40, "default": 16, "value": 24 },
+    "tint": { "type": "color", "default": "#ffffff", "value": "#a259ff" }
+  }
+}`;
+
+const SCHEMA_EXAMPLE = `{
   "schemaVersion": "${SCHEMA_VERSION}",
   "id": "glass-card",
   "name": "Glass Card",
@@ -35,7 +81,7 @@ const EXAMPLE = `{
   "props": {
     "title":  { "type": "text",   "label": "Title", "default": "Glass Card" },
     "tint":   { "type": "color",  "label": "Tint", "default": "#ffffff" },
-    "blur":   { "type": "slider", "label": "Blur", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 16, "value": 22 },
+    "blur":   { "type": "slider", "label": "Blur", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 16 },
     "radius": { "type": "slider", "label": "Radius", "min": 0, "max": 48, "default": 24 }
   },
   "dependencies": [{ "name": "react", "version": "^19" }],
@@ -55,218 +101,254 @@ const EXAMPLE = `{
   }
 }`;
 
+const CONTROL_EXAMPLES = `{
+  "speed":    { "type": "slider", "min": 0, "max": 10, "step": 0.1, "unit": "s", "default": 2 },
+  "count":    { "type": "number", "min": 1, "max": 99, "default": 8 },
+  "accent":   { "type": "color", "default": "#a259ff" },
+  "loop":     { "type": "toggle", "default": true },
+  "easing":   { "type": "select", "options": [{ "label": "Smooth", "value": "smooth" }, { "label": "Spring", "value": "spring" }], "default": "smooth" },
+  "align":    { "type": "segmented", "options": [{ "label": "Left", "value": "start" }, { "label": "Center", "value": "center" }], "default": "center" },
+  "title":    { "type": "text", "default": "Hello" },
+  "items":    { "type": "textarea", "rows": 4, "default": "One\\nTwo\\nThree" },
+  "padding":  { "type": "spacing", "default": { "top": 16, "right": 24, "bottom": 16, "left": 24 } },
+  "headline": { "type": "typography", "default": { "family": "inherit", "size": 48, "weight": 700, "tracking": -0.02, "lineHeight": 1.1 } }
+}`;
+
+const DECLARATIVE_EXAMPLE = `{
+  "type": "box",
+  "style": { "padding": "{{padding}}", "borderRadius": "{{radius}}px" },
+  "hoverStyle": { "transform": "translateY(-4px)" },
+  "children": [
+    { "type": "badge", "when": "{{showBadge}}", "text": "{{badge}}" },
+    { "type": "heading", "text": "{{title}}", "style": { "fontSize": "{{titleType.size}}px" } },
+    { "type": "list", "items": "{{features}}", "marker": "✓" }
+  ]
+}`;
+
 const CLAUDE_PROMPT = `Create a React component for Figma Assets (figmassets.com).
 Requirements:
 - One file, default export, TypeScript.
-- All configurable values are props with literal defaults in the
-  destructured signature, e.g. ({ color = "#a259ff", speed = 1.2 }).
-- String-literal unions for options, e.g. size?: "sm" | "md" | "lg".
+- Every configurable value is a prop with a literal default in the
+  destructured signature, for example ({ color = "#a259ff", speed = 1.2 }).
+- Use string literal unions for options, for example size?: "sm" | "md" | "lg".
 - Only import from "react", "motion/react" or "lucide-react".
-- No network calls, no localStorage.`;
+- No network calls and no localStorage.`;
 
-const HTML_EXAMPLE = `<button class="pill">Hover me</button>
-<style>
-  :root { --accent: #a259ff; --radius: 999px; --size: 15px; }
-  .pill { background: var(--accent); border-radius: var(--radius); font-size: var(--size); }
-</style>
-<script>
-  // Optional: react to prop changes coming from the playground
-  window.addEventListener("fa:props", (e) => console.log(e.detail));
-</script>`;
+const PUBLISH_STEPS = `# 1. Download the definition from /admin/import (last step)
+# 2. Add it to the repository
+mv ~/Downloads/my-component.json src/content/components/
+
+# 3. Check it builds, then ship it
+npm run build
+git add src/content/components/my-component.json
+git commit -m "Publish my-component"
+git push`;
+
+const ADMIN_ENV = `# .env.local, or your hosting provider's environment variables
+ADMIN_USERNAME=your-admin-name
+ADMIN_PASSWORD=a-long-random-password`;
+
+function H2({ children }: { children: React.ReactNode }) {
+  return <h2 className="mb-4 text-2xl font-semibold tracking-tight text-fg">{children}</h2>;
+}
+
+function Step({ n, children }: { n: number; children: React.ReactNode }) {
+  return (
+    <p className="mb-2 mt-6 text-[15px] text-fg">
+      <span className="mr-2 font-mono text-subtle">{n}.</span>
+      {children}
+    </p>
+  );
+}
 
 export default function DocsPage() {
   return (
     <>
-      <div className="mx-auto grid w-full max-w-[1200px] gap-12 px-4 py-12 md:px-6 lg:grid-cols-[200px_1fr]">
+      <div className="mx-auto grid w-full max-w-[1200px] gap-12 px-4 py-12 md:px-6 lg:grid-cols-[220px_1fr]">
         <nav className="hidden lg:sticky lg:top-20 lg:block lg:self-start" aria-label="Documentation">
-          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[.14em] text-subtle">Documentation</p>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[.14em] text-subtle">On this page</p>
           <ul className="space-y-1.5 border-l border-line">
             {TOC.map(([id, label]) => (
               <li key={id}>
-                <a href={`#${id}`} className="-ml-px block border-l border-transparent pl-3 text-[13px] text-muted hover:border-fg hover:text-fg">
+                <a href={`#${id}`} className="-ml-px block border-l border-transparent pl-3 text-[13.5px] text-muted hover:border-fg hover:text-fg">
                   {label}
                 </a>
               </li>
             ))}
           </ul>
         </nav>
-        <article className="min-w-0 space-y-16 text-[15px] leading-7 text-muted [&_h2]:mb-4 [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-fg [&_h3]:mb-2 [&_h3]:mt-6 [&_h3]:font-semibold [&_h3]:text-fg [&_code]:rounded [&_code]:bg-white/[.06] [&_code]:px-1 [&_code]:py-px [&_code]:font-mono [&_code]:text-[13px] [&_code]:text-fg [&_section]:scroll-mt-24">
-          <section id="getting-started">
-            <p className="text-xs font-medium uppercase tracking-[.16em] text-accent">Docs</p>
-            <h1 className="mt-2 text-4xl font-semibold tracking-tight text-fg">Figma Assets documentation</h1>
-            <p className="mt-4 max-w-2xl">
-              Figma Assets is a visual-first playground for animated UI components. Every component has a live preview, schema-generated controls and honest exports. You can browse the
-              library, tweak a component until it fits your brand, then copy JSON, React, HTML/CSS or Tailwind — or download everything as a ZIP.
-            </p>
-            <ol className="mt-6 grid gap-3 sm:grid-cols-2">
-              {[
-                ["Discover", "Browse /components with search, categories and filters.", "/components"],
-                ["Customise", "Open a playground — every change updates the preview instantly.", "/components/blur-text"],
-                ["Export", "Copy JSON or code, or download a ZIP package.", "#export"],
-                ["Bring your own", "Import from Claude Code, Figma Make, React or HTML.", "/import"],
-              ].map(([t, d, href], i) => (
-                <li key={t} className="rounded-xl border border-line bg-panel p-4">
-                  <span className="font-mono text-xs text-subtle">0{i + 1}</span>
-                  <Link href={href} className="mt-1 block font-semibold text-fg hover:underline">
-                    {t}
-                  </Link>
-                  <p className="mt-1 text-sm">{d}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
 
-          <section id="concepts">
-            <h2>Component types</h2>
-            <p>A JSON definition is not necessarily executable code. Figma Assets supports three render modes:</p>
-            <div className="mt-4 grid gap-3 md:grid-cols-3">
-              {[
-                ["Declarative", "Rendered from a JSON tree using a fixed set of trusted primitives (box, text, button, list…). No code runs. Exports to React, HTML and Tailwind are generated."],
-                ["Code-backed", "A registered, trusted React implementation shipped with the app. Its props schema drives the controls; its exact source is exported."],
-                ["Sandboxed", "Imported React or HTML/CSS/JS. Executed only inside an isolated iframe with no access to the app. Original source is preserved and exported."],
-              ].map(([t, d]) => (
-                <div key={t} className="rounded-xl border border-line bg-panel p-4">
-                  <p className="font-semibold text-fg">{t}</p>
-                  <p className="mt-1 text-sm">{d}</p>
-                </div>
-              ))}
+        <article className="min-w-0 space-y-16 text-[15px] leading-7 text-muted [&_code]:font-mono [&_p>code]:rounded [&_p>code]:bg-white/[.08] [&_p>code]:px-1 [&_p>code]:py-px [&_p>code]:text-[13px] [&_p>code]:text-fg [&_li>code]:rounded [&_li>code]:bg-white/[.08] [&_li>code]:px-1 [&_li>code]:text-[13px] [&_li>code]:text-fg [&_section]:scroll-mt-24">
+          <section id="getting-started">
+            <h1 className="text-4xl font-semibold tracking-tight text-fg md:text-5xl">Documentation</h1>
+            <p className="mt-4 max-w-2xl">
+              Every component on Figma Assets has a live preview, controls generated from its schema, and exports that you can paste straight into a project. Pick a component, adjust
+              it until it fits, then copy the format you need from the export panel on the right of the playground.
+            </p>
+            <Step n={1}>Find a component on the <Link href="/components" className="text-fg underline underline-offset-4">components page</Link> and open its playground.</Step>
+            <Step n={2}>Change the controls on the left. The preview updates as you type and your settings are remembered.</Step>
+            <Step n={3}>Choose React, HTML/CSS, Tailwind or JSON in the export panel and copy the code, or download everything as a ZIP.</Step>
+            <p className="mt-6">If you are starting from scratch, this creates a Next.js project ready for any export:</p>
+            <div className="mt-3">
+              <CodeBlock code={NEXT_SETUP} lang="bash" filename="Terminal" />
             </div>
           </section>
 
-          <section id="schema">
-            <h2>Universal Component Schema v{SCHEMA_VERSION}</h2>
+          <section id="react">
+            <H2>Use in React</H2>
+            <p>The React export contains the component file, a usage example with your current settings as props, and an install command for anything it depends on.</p>
+            <Step n={1}>Install the dependencies listed in the export. Most components need nothing beyond React; motion-based ones need:</Step>
+            <CodeBlock code={REACT_INSTALL} lang="bash" filename="Terminal" />
+            <Step n={2}>Create the component file and paste the code from the React tab.</Step>
+            <CodeBlock code={REACT_FILE} lang="tsx" filename="components/BlurText.tsx" />
+            <Step n={3}>Render it anywhere. Every prop is optional and defaults to the value you saw in the playground.</Step>
+            <CodeBlock code={REACT_USAGE} lang="tsx" filename="app/page.tsx" />
+          </section>
+
+          <section id="html">
+            <H2>Use in plain HTML</H2>
             <p>
-              Every component is described by one JSON document validated with Zod (<code>src/lib/schema.ts</code>). Copying a component’s JSON from the playground writes your current
-              configuration into each prop’s <code>value</code> field, so re-importing restores it exactly.
+              The HTML/CSS export is a complete, self-contained page. Open it in a browser to see it running, or copy the style block and markup into an existing page. Components that
+              need interaction also export a small script.
             </p>
-            <div className="mt-5 overflow-x-auto rounded-xl border border-line">
+            <div className="mt-4">
+              <CodeBlock code={HTML_EMBED} lang="html" filename="index.html" />
+            </div>
+          </section>
+
+          <section id="tailwind">
+            <H2>Use with Tailwind</H2>
+            <p>
+              Declarative components can be exported as Tailwind markup in both JSX and HTML. The classes use arbitrary values, so they work with Tailwind v3.3 and later and with v4 without
+              any configuration.
+            </p>
+            <div className="mt-4 space-y-3">
+              <CodeBlock code={TAILWIND_CONFIG} lang="css" filename="app/globals.css" />
+              <CodeBlock code={TAILWIND_USAGE} lang="tsx" filename="app/page.tsx" />
+            </div>
+          </section>
+
+          <section id="json">
+            <H2>Save and restore a configuration</H2>
+            <p>
+              Copy JSON in the playground writes the full component definition with your settings stored in each prop&apos;s <code>value</code> field. Keep it alongside your project to
+              recreate the exact same look later. A trimmed example:
+            </p>
+            <div className="mt-4">
+              <CodeBlock code={JSON_RESTORE} lang="json" filename="glass-card.json" />
+            </div>
+          </section>
+
+          <section id="export">
+            <H2>Export formats</H2>
+            <div className="overflow-x-auto rounded-xl border border-line-strong">
               <table className="w-full text-left text-sm">
                 <tbody>
                   {[
-                    ["schemaVersion", `Always "${SCHEMA_VERSION}". Bumped on breaking changes.`],
-                    ["id / name / version", "kebab-case id, display name and semver version."],
-                    ["category / subcategory / tags", `One of: ${CATEGORIES.map((c) => c.id).join(", ")}.`],
-                    ["source", "{ type: registered | declarative | sandbox, platform, author?, url? }"],
-                    ["preview", "{ width, height, background, padding } — default stage settings."],
-                    ["props", "Record of control definitions (see Control types). Keys must be valid identifiers."],
-                    ["dependencies", "[{ name, version }] — npm packages needed by the exported code."],
-                    ["export.formats", "Declared formats. The UI only shows formats whose exporter actually works."],
-                    ["render", "registered { componentKey } · declarative { tree } · sandbox { runtime, html, css, js, tailwind }"],
-                    ["originalSource", "Original imported files, preserved unmodified next to the converted representation."],
+                    ["JSON", "The full definition with your current values."],
+                    ["React", "Component file, usage example and install command."],
+                    ["HTML/CSS", "A self-contained document, with vanilla JavaScript where interaction requires it."],
+                    ["Tailwind", "JSX and HTML using Tailwind arbitrary values (declarative components)."],
+                    ["ZIP", "Every available format, a README and any original source files."],
                   ].map(([k, v]) => (
                     <tr key={k} className="border-b border-line last:border-0">
-                      <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-fg">{k}</td>
-                      <td className="px-4 py-2.5 text-[13px]">{v}</td>
+                      <td className="whitespace-nowrap px-4 py-3 font-medium text-fg">{k}</td>
+                      <td className="px-4 py-3">{v}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <div className="mt-5">
-              <CodeBlock code={EXAMPLE} lang="json" filename="glass-card.json" maxHeight={520} />
+            <p className="mt-3">A format only appears when it works for that component. The WebGL orb, for example, exports React and JSON but not HTML.</p>
+          </section>
+
+          <section id="concepts">
+            <H2>Component types</H2>
+            <ul className="space-y-3">
+              <li>
+                <span className="text-fg">Declarative.</span> Built from a JSON tree of trusted primitives such as box, text and button. No code runs, and React, HTML and Tailwind exports
+                are generated from the tree.
+              </li>
+              <li>
+                <span className="text-fg">Code-backed.</span> A trusted React implementation that ships with the site. Its schema drives the controls and its exact source is exported.
+              </li>
+              <li>
+                <span className="text-fg">Sandboxed.</span> React or HTML added by an admin. It only runs inside an isolated iframe and its original source is kept and exported.
+              </li>
+            </ul>
+          </section>
+
+          <section id="schema">
+            <H2>Component schema v{SCHEMA_VERSION}</H2>
+            <p>
+              Every component is one JSON document validated with Zod in <code>src/lib/schema.ts</code>. The main fields are <code>id</code>, <code>name</code>, <code>version</code>,{" "}
+              <code>category</code>, <code>source</code>, <code>preview</code>, <code>props</code>, <code>dependencies</code>, <code>export</code> and <code>render</code>. Categories are{" "}
+              {CATEGORIES.map((c) => c.id).join(", ")}.
+            </p>
+            <div className="mt-4">
+              <CodeBlock code={SCHEMA_EXAMPLE} lang="json" filename="glass-card.json" maxHeight={560} />
             </div>
           </section>
 
           <section id="controls">
-            <h2>Control types</h2>
-            <p>The playground never hardcodes a UI per component — it generates controls from <code>props</code>. Optional <code>group</code> fields organise controls into sections.</p>
-            <div className="mt-4 grid gap-2 sm:grid-cols-2">
-              {[
-                ["slider", "min, max, step?, unit?, default: number"],
-                ["number", "min?, max?, step?, default: number"],
-                ["color", "default: any CSS colour (hex, rgb, hsl)"],
-                ["toggle", "default: boolean"],
-                ["select", "options: [{label, value}], default"],
-                ["segmented", "≤ 6 options, rendered as a segmented control"],
-                ["text", "default: string, maxLength?"],
-                ["textarea", "default: string, rows? — newline-separated lists"],
-                ["spacing", "default: { top, right, bottom, left }"],
-                ["typography", "default: { family, size, weight, tracking, lineHeight }"],
-              ].map(([t, d]) => (
-                <div key={t} className="flex gap-3 rounded-lg border border-line px-3 py-2.5 text-sm">
-                  <code className="h-fit">{t}</code>
-                  <span className="text-[13px]">{d}</span>
-                </div>
-              ))}
+            <H2>Control types</H2>
+            <p>The playground builds its controls from <code>props</code>, so every component gets a consistent editing experience. Add an optional <code>group</code> to organise controls into sections.</p>
+            <div className="mt-4">
+              <CodeBlock code={CONTROL_EXAMPLES} lang="json" filename="props.json" />
             </div>
           </section>
 
           <section id="declarative">
-            <h2>Declarative primitives</h2>
+            <H2>Declarative components</H2>
             <p>
-              Trees are built from <code>box</code>, <code>stack</code>, <code>text</code>, <code>heading</code>, <code>button</code>, <code>badge</code>, <code>image</code>, <code>input</code>,{" "}
-              <code>list</code> and <code>divider</code>. Bind props with <code>{"{{propName}}"}</code> in any string — including nested values like <code>{"{{titleType.size}}"}</code>. Spacing
-              values expand to CSS shorthand. Use <code>when: &quot;{"{{showBadge}}"}&quot;</code> (or <code>&quot;!{"{{x}}"}&quot;</code>) for conditional nodes and <code>hoverStyle</code> for
-              interaction states.
+              Trees use the primitives box, stack, text, heading, button, badge, image, input, list and divider. Bind any string to a prop with <code>{"{{propName}}"}</code>, including
+              nested values such as <code>{"{{titleType.size}}"}</code>. Use <code>when</code> to show a node conditionally and <code>hoverStyle</code> for hover states.
             </p>
-            <p className="mt-3">
-              Styles are whitelisted: property names must be plain CSS properties, and values containing <code>url(</code>, <code>javascript:</code>, <code>expression(</code> or markup are
-              dropped. Images only load from <code>https://</code> or inline <code>data:image</code> URLs.
+            <div className="mt-4">
+              <CodeBlock code={DECLARATIVE_EXAMPLE} lang="json" filename="tree.json" />
+            </div>
+            <p className="mt-4">
+              Styles are filtered: property names must be plain CSS properties, and values containing <code>url(</code>, <code>javascript:</code> or markup are dropped. Images only load
+              from https or inline image data.
             </p>
-          </section>
-
-          <section id="export">
-            <h2>Export formats</h2>
-            <ul className="mt-2 space-y-3">
-              <li><strong className="text-fg">JSON</strong> — the full definition with your current values. Re-import it to restore the exact configuration.</li>
-              <li><strong className="text-fg">React</strong> — the implementation, a usage example with your values as props, and an install command for dependencies.</li>
-              <li><strong className="text-fg">HTML/CSS</strong> — a self-contained document (with vanilla JS where interaction requires it).</li>
-              <li><strong className="text-fg">Tailwind</strong> — JSX and HTML using Tailwind arbitrary values (declarative components).</li>
-              <li><strong className="text-fg">ZIP</strong> — every available format plus a README and any preserved original source.</li>
-            </ul>
-            <p className="mt-3">A format is only offered when its exporter works for that component — e.g. the WebGL orb exports React and JSON but not HTML.</p>
-          </section>
-
-          <section id="import">
-            <h2>Importing</h2>
-            <p>The <Link href="/import" className="text-accent hover:underline">Import wizard</Link> runs seven steps: select source → provide code → validate & parse → map props → configure preview → security review → save.</p>
-            <h3>React</h3>
-            <p>Props are inferred from the <code>Props</code> type and destructured defaults. Numbers become sliders, colours become colour pickers, booleans become toggles and string unions become selects.</p>
-            <h3>HTML / CSS</h3>
-            <p>CSS custom properties become controls. Inline <code>&lt;style&gt;</code> and <code>&lt;script&gt;</code> blocks are extracted. Props reach your code as CSS variables, <code>window.__FA_PROPS__</code> and an <code>fa:props</code> event.</p>
-            <div className="mt-3"><CodeBlock code={HTML_EXAMPLE} lang="html" filename="component.html" /></div>
           </section>
 
           <section id="claude-code">
-            <h2>Claude Code</h2>
-            <p>Import JSON definitions, React files or HTML/CSS/JS bundles generated by Claude Code. For best results, prompt it with the constraints below so every prop is detected:</p>
-            <div className="mt-3"><CodeBlock code={CLAUDE_PROMPT} lang="text" filename="prompt.txt" /></div>
+            <H2>Prompting Claude Code</H2>
+            <p>Components written to these rules import cleanly, with every prop detected as a control:</p>
+            <div className="mt-4">
+              <CodeBlock code={CLAUDE_PROMPT} lang="text" filename="prompt.txt" />
+            </div>
           </section>
 
-          <section id="figma-make">
-            <h2>Figma Make</h2>
+          <section id="publishing">
+            <H2>Publishing (admins)</H2>
             <p>
-              Figma Make exports React + Tailwind code rather than a native component schema, so Figma Assets converts it: props are mapped to controls, Tailwind is enabled in the sandbox and{" "}
-              <code>figma:asset/…</code> references are flagged so you can replace them with hosted https images. The original files are kept alongside the converted definition.
+              Admins add new components at <code>/admin/import</code>. The importer accepts Claude Code output, Figma Make exports, React files, HTML and CSS, and JSON. It maps props to
+              controls, runs a security review, and produces a definition file that ships with the next deploy.
             </p>
+            <Step n={1}>Set admin credentials. Without them the admin area is closed in production.</Step>
+            <CodeBlock code={ADMIN_ENV} lang="bash" filename=".env.local" />
+            <Step n={2}>Import the component, then add the downloaded file to the repository and deploy.</Step>
+            <CodeBlock code={PUBLISH_STEPS} lang="bash" filename="Terminal" />
           </section>
 
           <section id="security">
-            <h2>Security model</h2>
+            <H2>Security model</H2>
             <ul className="list-disc space-y-2 pl-5">
-              <li>Imported code never executes in the main application.</li>
-              <li>Sandboxed components run in <code>&lt;iframe sandbox=&quot;allow-scripts&quot;&gt;</code> without <code>allow-same-origin</code> — an opaque origin with no access to cookies, storage or the app DOM.</li>
-              <li>A strict Content-Security-Policy blocks network requests, forms, nested frames and plugins; scripts may only load from pinned CDNs used to compile React.</li>
-              <li>Props flow one way via <code>postMessage</code>; the app only accepts error reports from the exact iframe window.</li>
-              <li>JSON is validated with Zod; declarative styles are whitelisted and asset URLs must be https.</li>
-              <li>Expensive components are code-split, lazily mounted when visible and respect <code>prefers-reduced-motion</code>.</li>
+              <li>Imported code never runs in the main application.</li>
+              <li>Sandboxed components run in an iframe with <code>sandbox=&quot;allow-scripts&quot;</code> and no same-origin access, so they cannot read cookies, storage or the page.</li>
+              <li>A strict Content-Security-Policy blocks network requests, forms and nested frames. Scripts may only load from the pinned CDNs used to compile React.</li>
+              <li>Settings flow into the sandbox one way. The app only accepts error reports from that exact iframe.</li>
+              <li>The admin area is protected on the server and is closed when no credentials are configured.</li>
             </ul>
           </section>
 
-          <section id="persistence">
-            <h2>Collections & storage</h2>
-            <p>
-              Saved components, recently viewed items, collections, your components and per-component configurations are stored locally in your browser. Collections remember each item’s
-              configuration, support reordering and export as JSON or a ZIP of every component. Use <Link href="/profile#settings" className="text-accent hover:underline">Profile → Settings</Link> to
-              back up or move your workspace.
-            </p>
-          </section>
-
           <section id="index">
-            <h2>Component index</h2>
+            <H2>Component index</H2>
             <div className="grid gap-2 sm:grid-cols-2">
               {BUILTIN_COMPONENTS.map((c) => (
-                <Link key={c.id} href={`/components/${c.id}/docs`} className="flex items-center justify-between rounded-lg border border-line px-3 py-2 text-sm hover:border-line-strong">
+                <Link key={c.id} href={`/components/${c.id}/docs`} className="flex items-center justify-between rounded-lg border border-line-strong bg-panel px-3 py-2.5 text-sm transition-colors hover:border-white/40">
                   <span className="text-fg">{c.name}</span>
                   <span className="text-xs text-subtle">{CATEGORIES.find((x) => x.id === c.category)?.label}</span>
                 </Link>

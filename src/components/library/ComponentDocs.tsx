@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useMemo } from "react";
-import { ArrowRight, Play } from "lucide-react";
 import { useComponent } from "@/lib/registry";
 import { useHydrated, useStore } from "@/lib/store";
 import { categoryLabel, getDefaults, sanitizeValues, SOURCE_LABELS, type ComponentDefinition } from "@/lib/schema";
@@ -75,7 +74,7 @@ function ComponentDocs({ def }: { def: ComponentDefinition }) {
           </div>
           <Link href={`/components/${def.id}`} className="mt-6 inline-block">
             <Button variant="primary">
-              <Play size={14} /> Open playground <ArrowRight size={14} />
+              Open playground
             </Button>
           </Link>
         </section>
@@ -110,7 +109,7 @@ function ComponentDocs({ def }: { def: ComponentDefinition }) {
                     <td className="px-4 py-2.5 text-muted">{c.type}</td>
                     <td className="max-w-[220px] truncate px-4 py-2.5 font-mono text-xs text-muted">{JSON.stringify(c.default)}</td>
                     <td className="px-4 py-2.5 text-xs text-subtle">
-                      {c.type === "slider" ? `${c.min} – ${c.max}${c.step ? ` · step ${c.step}` : ""}${c.unit ? ` ${c.unit}` : ""}` : c.type === "select" || c.type === "segmented" ? c.options.map((o) => o.value).join(" | ") : "—"}
+                      {c.type === "slider" ? `${c.min} – ${c.max}${c.step ? ` · step ${c.step}` : ""}${c.unit ? ` ${c.unit}` : ""}` : c.type === "select" || c.type === "segmented" ? c.options.map((o) => o.value).join(" | ") : "None"}
                     </td>
                   </tr>
                 ))}
@@ -121,7 +120,7 @@ function ComponentDocs({ def }: { def: ComponentDefinition }) {
 
         <section id="json" className="scroll-mt-24">
           <H2>JSON configuration</H2>
-          <p className="mb-3 text-sm text-muted">The Universal Component Schema document for this component — re-import it anywhere to restore this exact configuration.</p>
+          <p className="mb-3 text-sm text-muted">The Universal Component Schema document for this component. Re-import it anywhere to restore this exact configuration.</p>
           {json.result && <CodeBlock code={json.result.files[0].code} lang="json" filename={`${def.id}.json`} maxHeight={360} />}
         </section>
 

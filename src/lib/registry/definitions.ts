@@ -1,4 +1,5 @@
-import { defineComponent, type ComponentDefinition } from "../schema";
+import { ComponentDefinition, defineComponent } from "../schema";
+import { PUBLISHED_RAW } from "@/content/published.generated";
 import { ctl, DEPS } from "./builders";
 
 const ALL = ["json", "react", "html", "tailwind", "zip"] as ("json" | "react" | "html" | "tailwind" | "zip")[];
@@ -11,7 +12,7 @@ const reg = (key: string, platform: "figmassets" = "figmassets") => ({
 
 const typeDefault = { family: "inherit", size: 56, weight: 700, tracking: -0.03, lineHeight: 1.05 };
 
-export const BUILTIN_COMPONENTS: ComponentDefinition[] = [
+const CORE_COMPONENTS: ComponentDefinition[] = [
   /* ============================ TEXT ============================ */
   defineComponent({
     schemaVersion: "1.0",
@@ -151,7 +152,7 @@ export const BUILTIN_COMPONENTS: ComponentDefinition[] = [
     name: "Aurora",
     category: "backgrounds",
     subcategory: "Aurora",
-    description: "Three luminous, blurred colour fields drifting in screen blend mode — a living backdrop.",
+    description: "Three luminous, blurred colour fields drifting in screen blend mode, like a living backdrop.",
     tags: ["background", "aurora", "gradient", "ambient"],
     ...reg("Aurora"),
     dependencies: [DEPS.react],
@@ -202,7 +203,7 @@ export const BUILTIN_COMPONENTS: ComponentDefinition[] = [
     name: "Light Beams",
     category: "backgrounds",
     subcategory: "Beams",
-    description: "Angled light streaks racing across a vignette — great behind hero headlines.",
+    description: "Angled light streaks racing across a vignette, great behind hero headlines.",
     tags: ["background", "beams", "light", "streaks"],
     ...reg("Beams"),
     dependencies: [DEPS.react],
@@ -699,7 +700,7 @@ export const BUILTIN_COMPONENTS: ComponentDefinition[] = [
     name: "Shimmer Button",
     category: "buttons",
     subcategory: "Animated Buttons",
-    description: "A conic shimmer orbits the button border — subtle, premium, attention-grabbing.",
+    description: "A conic shimmer orbits the button border to draw the eye without shouting.",
     tags: ["button", "shimmer", "border", "glow"],
     ...reg("ShimmerButton"),
     dependencies: [DEPS.react],
@@ -723,7 +724,7 @@ export const BUILTIN_COMPONENTS: ComponentDefinition[] = [
     name: "Orbit Loader",
     category: "buttons",
     subcategory: "Loaders",
-    description: "Three loader styles — orbit, pulse and bars — from a single configurable component.",
+    description: "Three loader styles (orbit, pulse and bars) from a single configurable component.",
     tags: ["loader", "spinner", "progress"],
     ...reg("OrbitLoader"),
     dependencies: [DEPS.react],
@@ -1001,3 +1002,15 @@ export const BUILTIN_COMPONENTS: ComponentDefinition[] = [
     createdAt: "2026-12-08",
   }),
 ];
+
+/** Components published by admins via src/content/components/*.json. */
+const PUBLISHED_COMPONENTS: ComponentDefinition[] = PUBLISHED_RAW.flatMap((raw) => {
+  const r = ComponentDefinition.safeParse(raw);
+  if (!r.success) {
+    console.warn("Skipping invalid published component", (raw as { id?: string })?.id);
+    return [];
+  }
+  return CORE_COMPONENTS.some((c) => c.id === r.data.id) ? [] : [r.data];
+});
+
+export const BUILTIN_COMPONENTS: ComponentDefinition[] = [...CORE_COMPONENTS, ...PUBLISHED_COMPONENTS];

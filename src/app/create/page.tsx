@@ -1,14 +1,8 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { CreateWorkspace } from "@/components/create/CreateWorkspace";
-import { PlaygroundSkeleton } from "@/components/library/Skeletons";
+import { ComingSoon } from "@/components/create/ComingSoon";
 
-export const metadata: Metadata = { title: "Create", description: "Create components with a visual configuration editor and JSON editor." };
+export const metadata: Metadata = { title: "Create", description: "Create your own animation presets and components. Coming soon." };
 
 export default function Page() {
-  return (
-    <Suspense fallback={<PlaygroundSkeleton />}>
-      <CreateWorkspace />
-    </Suspense>
-  );
+  return <ComingSoon />;
 }

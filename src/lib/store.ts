@@ -1,6 +1,6 @@
 "use client";
 /**
- * Local-first persistence for saved components, recents, collections,
+ * Local-first persistence for saved components, recents,
  * user-created/imported components and per-component configurations.
  * Everything lives in localStorage; the store is designed so a remote
  * backend can replace `persist()`/`load()` later without touching the UI.
@@ -8,21 +8,11 @@
 import { useSyncExternalStore } from "react";
 import { ComponentDefinition, type PropValues } from "./schema";
 
-export type CollectionItem = { uid: string; componentId: string; values: PropValues; addedAt: string };
-export type Collection = {
-  id: string;
-  name: string;
-  description: string;
-  color: string;
-  items: CollectionItem[];
-  createdAt: string;
-};
 export type Profile = { name: string; handle: string; hue: number };
 
 export type State = {
   saved: string[];
   recent: { id: string; at: string }[];
-  collections: Collection[];
   userComponents: ComponentDefinition[];
   configs: Record<string, PropValues>;
   profile: Profile;
@@ -30,39 +20,9 @@ export type State = {
 
 const KEY = "figmassets:v1";
 
-const SEED_COLLECTIONS: Collection[] = [
-  {
-    id: "landing-page-kit",
-    name: "Landing Page Components",
-    description: "Hero, backgrounds and CTAs for a high-converting landing page.",
-    color: "#a259ff",
-    createdAt: "2026-12-01T00:00:00.000Z",
-    items: ["hero-section", "aurora", "shimmer-button", "pricing-card"].map((componentId, i) => ({
-      uid: `seed-${i}`,
-      componentId,
-      values: {},
-      addedAt: "2026-12-01T00:00:00.000Z",
-    })),
-  },
-  {
-    id: "glassmorphism",
-    name: "Glassmorphism Design System",
-    description: "Frosted surfaces and soft light.",
-    color: "#1abcfe",
-    createdAt: "2026-12-02T00:00:00.000Z",
-    items: ["glass-card", "mesh-gradient", "dock"].map((componentId, i) => ({
-      uid: `seed-g-${i}`,
-      componentId,
-      values: {},
-      addedAt: "2026-12-02T00:00:00.000Z",
-    })),
-  },
-];
-
 const EMPTY: State = {
   saved: [],
   recent: [],
-  collections: [],
   userComponents: [],
   configs: {},
   profile: { name: "Guest Designer", handle: "guest", hue: 270 },
@@ -78,10 +38,11 @@ function load() {
   try {
     const raw = window.localStorage.getItem(KEY);
     if (!raw) {
-      state = { ...EMPTY, collections: SEED_COLLECTIONS };
+      state = EMPTY;
       return;
     }
-    const parsed = JSON.parse(raw) as Partial<State>;
+    const parsed = JSON.parse(raw) as Partial<State> & { collections?: unknown };
+    delete parsed.collections; // collections were removed; drop legacy data
     // Re-validate persisted user components; drop anything that no longer parses.
     const userComponents = (parsed.userComponents ?? []).flatMap((c) => {
       const r = ComponentDefinition.safeParse(c);
@@ -89,7 +50,7 @@ function load() {
     });
     state = { ...EMPTY, ...parsed, userComponents };
   } catch {
-    state = { ...EMPTY, collections: SEED_COLLECTIONS };
+    state = EMPTY;
   }
 }
 
@@ -174,48 +135,6 @@ export const actions = {
       return { ...s, configs };
     });
   },
-  createCollection(name: string, description = "", color = "#a259ff") {
-    const id = `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "collection"}-${uid()}`;
-    set((s) => ({
-      ...s,
-      collections: [{ id, name, description, color, items: [], createdAt: new Date().toISOString() }, ...s.collections],
-    }));
-    return id;
-  },
-  updateCollection(id: string, patch: Partial<Pick<Collection, "name" | "description" | "color">>) {
-    set((s) => ({ ...s, collections: s.collections.map((c) => (c.id === id ? { ...c, ...patch } : c)) }));
-  },
-  deleteCollection(id: string) {
-    set((s) => ({ ...s, collections: s.collections.filter((c) => c.id !== id) }));
-  },
-  addToCollection(collectionId: string, componentId: string, values: PropValues) {
-    set((s) => ({
-      ...s,
-      collections: s.collections.map((c) =>
-        c.id === collectionId
-          ? { ...c, items: [...c.items, { uid: uid(), componentId, values: structuredClone(values), addedAt: new Date().toISOString() }] }
-          : c,
-      ),
-    }));
-  },
-  removeFromCollection(collectionId: string, itemUid: string) {
-    set((s) => ({
-      ...s,
-      collections: s.collections.map((c) => (c.id === collectionId ? { ...c, items: c.items.filter((i) => i.uid !== itemUid) } : c)),
-    }));
-  },
-  moveInCollection(collectionId: string, from: number, to: number) {
-    set((s) => ({
-      ...s,
-      collections: s.collections.map((c) => {
-        if (c.id !== collectionId || to < 0 || to >= c.items.length) return c;
-        const items = [...c.items];
-        const [m] = items.splice(from, 1);
-        items.splice(to, 0, m);
-        return { ...c, items };
-      }),
-    }));
-  },
   upsertUserComponent(def: ComponentDefinition) {
     set((s) => ({ ...s, userComponents: [def, ...s.userComponents.filter((c) => c.id !== def.id)] }));
   },
@@ -231,7 +150,7 @@ export const actions = {
     set((s) => ({ ...s, profile: { ...s.profile, ...patch } }));
   },
   resetAll() {
-    set(() => ({ ...EMPTY, collections: SEED_COLLECTIONS }));
+    set(() => EMPTY);
   },
 };
 
