@@ -650,7 +650,7 @@ void main() {
     BONES.forEach((b, i) => {
       const r = react[i];
       const s = phase[b.chain] - b.lag * (1 + light) * CHAINS[b.chain][0] * pace;
-      const amp = (b.chain === 1 ? 1 : 1 + 0.6 * light) * o.float;
+      const amp = (b.chain === 1 ? 1 : 1 + 0.6 * light) * (still.matches ? 0 : o.float);
       const a = [0, 1, 2].map((k) => {
         r.speed[k] += (b.stiff * (drive - r.at[k]) - 1.6 * Math.sqrt(b.stiff) * r.speed[k]) * dt;
         r.at[k] += r.speed[k] * dt;
@@ -733,7 +733,7 @@ void main() {
       gl.uniform1f(body.at("front"), front);
       for (const m of meshes) {
         gl.uniform1i(body.at("look"), m.look);
-        gl.uniform1f(body.at("cloth"), m.look === 0 ? o.float : 0);
+        gl.uniform1f(body.at("cloth"), m.look === 0 && !calm ? o.float : 0);
         gl.uniform3fv(body.at("base"), typeof m.paint === "string" ? rgb(o[m.paint as "outfit"]) : m.paint);
         gl.bindVertexArray(m.vao);
         gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0);
