@@ -41,10 +41,11 @@ export const IMPLEMENTATIONS: Record<string, Impl> = {
   SearchBar: dynamic(() => import("@/showcase/SearchBar"), { ssr: false, loading: Loading }),
   Carousel3D: dynamic(() => import("@/showcase/Carousel3D"), { ssr: false, loading: Loading }),
   GlassCarousel: dynamic(() => import("@/showcase/GlassCarousel"), { ssr: false, loading: Loading }),
+  WardrobeRail: dynamic(() => import("@/showcase/WardrobeRail"), { ssr: false, loading: Loading }),
   InteractiveOrb: dynamic(() => import("@/showcase/InteractiveOrb"), { ssr: false, loading: Loading }),
 };
 
 /** Components that fill their container (backgrounds, canvases). */
-export const FILL_COMPONENTS = new Set(["Aurora", "Particles", "Beams", "MeshGradient", "Starfield", "InteractiveOrb", "Carousel3D", "GlassCarousel"]);
+export const FILL_COMPONENTS = new Set(["Aurora", "Particles", "Beams", "MeshGradient", "Starfield", "InteractiveOrb", "Carousel3D", "GlassCarousel", "WardrobeRail"]);
 /** Heavy components rendered as static posters in grid thumbnails until hovered. */
 export const HEAVY_COMPONENTS = new Set(["InteractiveOrb"]);

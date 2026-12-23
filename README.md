@@ -18,7 +18,7 @@ npm run lint && npm run typecheck
 | Area | Where | Notes |
 | --- | --- | --- |
 | Universal Component Schema (v1.0) | `src/lib/schema.ts` | Zod-validated definition: metadata, source, props/controls, preview, dependencies, export formats, render mode, original source. |
-| Built-in registry | `src/lib/registry/definitions.ts` | 28 components across 8 categories — 23 code-backed, 5 declarative. |
+| Built-in registry | `src/lib/registry/definitions.ts` | 29 components across 8 categories — 24 code-backed, 5 declarative. |
 | Trusted implementations | `src/showcase/*.tsx`, `src/lib/registry/implementations.tsx` | Self-contained React components, code-split with `next/dynamic`. `scripts/gen-sources.mjs` snapshots their source so React export ships the exact code that renders. |
 | Declarative renderer | `src/lib/declarative/` | Renders JSON trees from fixed primitives; `{{prop}}` bindings, whitelisted styles, https-only assets. |
 | Control engine | `src/components/playground/ControlsPanel.tsx`, `ControlField.tsx` | Slider, number, colour, toggle, select, segmented, text, textarea, spacing, typography — generated from the schema. |
