@@ -3,6 +3,7 @@
  * components that need runtime JavaScript. Each returns a body fragment,
  * CSS and JS that are assembled into a self-contained HTML document.
  */
+import { SHOWCASE_ENGINES } from "@/showcase/sources.generated";
 import { escHtml } from "./util";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -196,6 +197,14 @@ export const HTML_TEMPLATES: Record<string, (v: V) => HtmlParts> = {
       js: `document.querySelectorAll('.tgl-track').forEach(b => b.addEventListener('click', () => b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true')));`,
     };
   },
+  GlassCarousel: (v) => ({
+    fill: true,
+    body: `<canvas class="glass-carousel" tabindex="0" role="img" aria-label="Carousel of nine illustrated cards on a diagonal. Use the left and right arrow keys to move."></canvas>`,
+    css: `.glass-carousel{display:block;width:100%;height:100vh;cursor:grab;touch-action:pan-y}`,
+    // "<" is escaped so that text such as "</script>" cannot end the inline script.
+    js: `${SHOWCASE_ENGINES.GlassCarousel}
+mountGlassCarousel(document.querySelector('.glass-carousel'), ${JSON.stringify(v, null, 2).replace(/</g, "\\u003c")});`,
+  }),
   Carousel3D: (v) => ({
     body: `<div class="c3d"><div class="c3d-ring">${Array.from(
       { length: v.items },
