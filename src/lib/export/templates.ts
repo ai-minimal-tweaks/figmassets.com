@@ -205,6 +205,14 @@ export const HTML_TEMPLATES: Record<string, (v: V) => HtmlParts> = {
     js: `${SHOWCASE_ENGINES.WardrobeRail}
 mountWardrobeRail(document.querySelector('.wardrobe-rail'), ${JSON.stringify(v, null, 2).replace(/</g, "\\u003c")});`,
   }),
+  ZeroGravity: (v) => ({
+    fill: true,
+    body: `<canvas class="zero-gravity" tabindex="0" role="img" aria-label="A person floats in mid-air. Drag or use the left and right arrow keys to turn them."></canvas>`,
+    css: `.zero-gravity{display:block;width:100%;height:100vh;cursor:grab;touch-action:pan-y}`,
+    // "<" is escaped so that text such as "</script>" cannot end the inline script.
+    js: `${SHOWCASE_ENGINES.ZeroGravity}
+mountZeroGravity(document.querySelector('.zero-gravity'), ${JSON.stringify(v, null, 2).replace(/</g, "\\u003c")});`,
+  }),
   GlassCarousel: (v) => ({
     fill: true,
     body: `<canvas class="glass-carousel" tabindex="0" role="img" aria-label="Carousel of nine illustrated cards on a diagonal. Use the left and right arrow keys to move."></canvas>`,
