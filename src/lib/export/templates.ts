@@ -221,6 +221,14 @@ mountZeroGravity(document.querySelector('.zero-gravity'), ${JSON.stringify(v, nu
     js: `${SHOWCASE_ENGINES.KoiPond}
 mountKoiPond(document.querySelector('.koi-pond'), ${JSON.stringify(v, null, 2).replace(/</g, "\\u003c")});`,
   }),
+  CheeringCrowd: (v) => ({
+    fill: true,
+    body: `<div class="cheering-crowd"></div>`,
+    css: `.cheering-crowd{position:relative;width:100%;height:100vh;overflow:hidden}`,
+    // "<" is escaped so that text such as "</script>" cannot end the inline script.
+    js: `${SHOWCASE_ENGINES.CheeringCrowd}
+mountCheeringCrowd(document.querySelector('.cheering-crowd'), ${JSON.stringify(v, null, 2).replace(/</g, "\\u003c")});`,
+  }),
   GlassCarousel: (v) => ({
     fill: true,
     body: `<canvas class="glass-carousel" tabindex="0" role="img" aria-label="Carousel of nine illustrated cards on a diagonal. Use the left and right arrow keys to move."></canvas>`,
