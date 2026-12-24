@@ -43,10 +43,11 @@ export const IMPLEMENTATIONS: Record<string, Impl> = {
   GlassCarousel: dynamic(() => import("@/showcase/GlassCarousel"), { ssr: false, loading: Loading }),
   WardrobeRail: dynamic(() => import("@/showcase/WardrobeRail"), { ssr: false, loading: Loading }),
   ZeroGravity: dynamic(() => import("@/showcase/ZeroGravity"), { ssr: false, loading: Loading }),
+  KoiPond: dynamic(() => import("@/showcase/KoiPond"), { ssr: false, loading: Loading }),
   InteractiveOrb: dynamic(() => import("@/showcase/InteractiveOrb"), { ssr: false, loading: Loading }),
 };
 
 /** Components that fill their container (backgrounds, canvases). */
-export const FILL_COMPONENTS = new Set(["Aurora", "Particles", "Beams", "MeshGradient", "Starfield", "InteractiveOrb", "Carousel3D", "GlassCarousel", "WardrobeRail", "ZeroGravity"]);
+export const FILL_COMPONENTS = new Set(["Aurora", "Particles", "Beams", "MeshGradient", "Starfield", "InteractiveOrb", "Carousel3D", "GlassCarousel", "WardrobeRail", "ZeroGravity", "KoiPond"]);
 /** Heavy components rendered as static posters in grid thumbnails until hovered. */
 export const HEAVY_COMPONENTS = new Set(["InteractiveOrb"]);
